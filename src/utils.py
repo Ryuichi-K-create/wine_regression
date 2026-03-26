@@ -103,40 +103,52 @@ def compute_regression_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[s
     return {"RMSE": rmse, "MAE": mae, "R2": r2}
 
 # ---------- plotting ----------
+# カラフルなテキストスタイル設定
+_TITLE_STYLE = dict(fontsize=14, fontweight="bold", color="#E91E63")      # ピンク
+_XLABEL_STYLE = dict(fontsize=12, fontweight="semibold", color="#1565C0") # 青
+_YLABEL_STYLE = dict(fontsize=12, fontweight="semibold", color="#2E7D32") # 緑
+_LEGEND_STYLE = dict(fontsize=10, labelcolor="#6A1B9A")                  # 紫
+_TICK_COLORS = {"xtick.color": "#FF6F00", "ytick.color": "#00838F"}      # オレンジ / ティール
+
 def plot_pred_scatter(y_true: np.ndarray, y_pred: np.ndarray, path: Path, title: str) -> None:
-    plt.figure()
-    plt.scatter(y_true, y_pred, alpha=0.6, s=20)
-    lo = min(float(y_true.min()), float(y_pred.min()))
-    hi = max(float(y_true.max()), float(y_pred.max()))
-    plt.plot([lo, hi], [lo, hi])
-    plt.xlabel("True quality")
-    plt.ylabel("Predicted quality")
-    plt.title(title)
-    plt.tight_layout()
-    plt.savefig(path)
-    plt.close()
+    with plt.rc_context(_TICK_COLORS):
+        plt.figure()
+        plt.scatter(y_true, y_pred, alpha=0.6, s=20, color="#7C4DFF")
+        lo = min(float(y_true.min()), float(y_pred.min()))
+        hi = max(float(y_true.max()), float(y_pred.max()))
+        plt.plot([lo, hi], [lo, hi], color="#FF5252", linestyle="--")
+        plt.xlabel("True quality", **_XLABEL_STYLE)
+        plt.ylabel("Predicted quality", **_YLABEL_STYLE)
+        plt.title(title, **_TITLE_STYLE)
+        plt.tight_layout()
+        plt.savefig(path)
+        plt.close()
 
 def plot_residual_hist(residuals: np.ndarray, path: Path, title: str) -> None:
-    plt.figure()
-    plt.hist(residuals, bins=20)
-    plt.xlabel("Residual (y - y_hat)")
-    plt.ylabel("Count")
-    plt.title(title)
-    plt.tight_layout()
-    plt.savefig(path)
-    plt.close()
+    with plt.rc_context(_TICK_COLORS):
+        plt.figure()
+        plt.hist(residuals, bins=20, color="#26A69A", edgecolor="#004D40")
+        plt.xlabel("Residual (y - y_hat)", **_XLABEL_STYLE)
+        plt.ylabel("Count", **_YLABEL_STYLE)
+        plt.title(title, **_TITLE_STYLE)
+        plt.tight_layout()
+        plt.savefig(path)
+        plt.close()
 
 def plot_learning_curve(history: pd.DataFrame, path: Path) -> None:
-    plt.figure()
-    plt.plot(history["epoch"], history["train_rmse"], label="train RMSE")
-    plt.plot(history["epoch"], history["val_rmse"], label="val RMSE")
-    plt.xlabel("Epoch")
-    plt.ylabel("RMSE")
-    plt.legend()
-    plt.title("Learning Curve (RMSE)")
-    plt.tight_layout()
-    plt.savefig(path)
-    plt.close()
+    with plt.rc_context(_TICK_COLORS):
+        plt.figure()
+        plt.plot(history["epoch"], history["train_rmse"], label="train RMSE",
+                 color="#FF7043", linewidth=2)
+        plt.plot(history["epoch"], history["val_rmse"], label="val RMSE",
+                 color="#42A5F5", linewidth=2)
+        plt.xlabel("Epoch", **_XLABEL_STYLE)
+        plt.ylabel("RMSE", **_YLABEL_STYLE)
+        plt.legend(**_LEGEND_STYLE)
+        plt.title("Learning Curve (RMSE)", **_TITLE_STYLE)
+        plt.tight_layout()
+        plt.savefig(path)
+        plt.close()
 
 # ---------- saving ----------
 def save_config(cfg: Config, run_dir: Path) -> None:
